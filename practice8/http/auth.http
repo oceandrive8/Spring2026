@@ -1,0 +1,42 @@
+@host = http://localhost:8080
+
+### 1. Login as STUDENT (saves the token)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "student", "password": "student123" }
+
+> {%
+    client.global.set("studentToken", response.body.token);
+%}
+
+### 2. Login as ADMIN (saves the token)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+> {%
+    client.global.set("adminToken", response.body.token);
+%}
+
+### 3. Wrong password -> 401
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "wrong" }
+
+### 4. DELETE without token -> 401
+DELETE {{host}}/api/movie/1
+
+### 5. DELETE as STUDENT -> 403
+DELETE {{host}}/api/movie/1
+Authorization: Bearer {{studentToken}}
+
+### 6. DELETE as ADMIN -> 204
+DELETE {{host}}/api/movie/1
+Authorization: Bearer {{adminToken}}
+
+### 7. GET as STUDENT -> 200
+GET {{host}}/api/movie
+Authorization: Bearer {{studentToken}}
